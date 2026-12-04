@@ -1,0 +1,638 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grandstone Estates | Admin Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --navy: #10243a;
+      --gold: #c6a15b;
+      --light: #f4f6f8;
+      --white: #fff;
+      --text: #263445;
+      --muted: #718096;
+      --border: #e1e6ec;
+      --danger: #b83232;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--light);
+      color: var(--text);
+      font-family: Arial, sans-serif;
+    }
+    header {
+      background: var(--navy);
+      color: white;
+      padding: 20px 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+    header h1 { margin: 0; font-size: 21px; }
+    header span { color: var(--gold); }
+    main { max-width: 1100px; margin: 35px auto; padding: 0 18px; }
+    .panel {
+      background: white;
+      border-radius: 12px;
+      padding: 25px;
+      margin-bottom: 22px;
+      box-shadow: 0 3px 15px rgba(0,0,0,.05);
+    }
+    h2 { color: var(--navy); margin-top: 0; }
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 14px;
+      margin: 13px 0 6px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font: inherit;
+      background: white;
+    }
+    textarea { min-height: 100px; resize: vertical; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    button {
+      border: 0;
+      border-radius: 7px;
+      padding: 12px 18px;
+      cursor: pointer;
+      font-weight: 700;
+      background: var(--gold);
+      color: var(--navy);
+      margin-top: 15px;
+    }
+    button.secondary { background: #e8edf2; color: var(--navy); }
+    button.danger { background: var(--danger); color: white; }
+    button:disabled { opacity: .6; cursor: wait; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .tabs button { margin: 0; }
+    .tabs button.active { background: var(--navy); color: white; }
+    .hidden { display: none !important; }
+    .notice { padding: 12px; border-radius: 7px; margin: 12px 0; background: #edf2f7; }
+    .property, .inquiry {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 16px;
+      margin: 12px 0;
+      background: white;
+    }
+    .property h3, .inquiry h3 { margin: 0 0 8px; color: var(--navy); }
+    .property img {
+      width: 100%;
+      max-width: 220px;
+      height: 140px;
+      object-fit: cover;
+      border-radius: 7px;
+      display: block;
+      margin-bottom: 10px;
+    }
+    .muted { color: var(--muted); font-size: 14px; }
+    .checkline { display: flex; align-items: center; gap: 9px; margin-top: 15px; }
+    .checkline input { width: auto; }
+    footer { text-align: center; color: var(--muted); padding: 25px; font-size: 13px; }
+    @media (max-width: 650px) {
+      .grid { grid-template-columns: 1fr; }
+      .panel { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>GRANDSTONE <span>ESTATES</span> | Admin</h1>
+    <button id="logoutButton" class="secondary hidden" type="button">Sign out</button>
+  </header>
+
+  <main>
+    <section id="loginPanel" class="panel">
+      <h2>Administrator Login</h2>
+      <p class="muted">Sign in with your authorized Grandstone Estates administrator account.</p>
+      <form id="loginForm">
+        <label for="email">Email address</label>
+        <input id="email" type="email" autocomplete="username" required>
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+        <button id="loginButton" type="submit">Sign in</button>
+      </form>
+      <div id="loginMessage" class="notice hidden" role="status"></div>
+    </section>
+
+    <section id="dashboard" class="hidden">
+      <div class="panel">
+        <h2>Welcome to your dashboard</h2>
+        <p class="muted">Manage property listings and customer inquiries.</p>
+        <div class="tabs">
+          <button type="button" class="active" data-tab="propertiesTab">Properties</button>
+          <button type="button" data-tab="addTab">Add Property</button>
+          <button type="button" data-tab="inquiriesTab">Customer Inquiries</button>
+        </div>
+      </div>
+
+      <section id="propertiesTab" class="panel">
+        <h2>Property Listings</h2>
+        <button type="button" class="secondary" id="refreshProperties">Refresh listings</button>
+        <div id="propertiesList" class="notice">Loading properties...</div>
+      </section>
+
+      <section id="addTab" class="panel hidden">
+        <h2 id="formHeading">Add a New Property</h2>
+        <form id="propertyForm">
+          <div class="grid">
+            <div>
+              <label for="title">Property title *</label>
+              <input id="title" required placeholder="Beautiful family home">
+            </div>
+            <div>
+              <label for="property_type">Property type *</label>
+              <select id="property_type" required>
+                <option value="house">House</option>
+                <option value="apartment">Apartment</option>
+                <option value="condo">Condo</option>
+                <option value="townhouse">Townhouse</option>
+              </select>
+            </div>
+            <div>
+              <label for="listing_type">Listing type *</label>
+              <select id="listing_type" required>
+                <option value="sale">For Sale</option>
+                <option value="rent">For Rent</option>
+              </select>
+            </div>
+            <div>
+              <label for="price">Price (USD) *</label>
+              <input id="price" type="number" min="0" step="0.01" required>
+            </div>
+            <div>
+              <label for="bedrooms">Bedrooms</label>
+              <input id="bedrooms" type="number" min="0">
+            </div>
+            <div>
+              <label for="bathrooms">Bathrooms</label>
+              <input id="bathrooms" type="number" min="0" step="0.5">
+            </div>
+            <div>
+              <label for="square_feet">Square feet</label>
+              <input id="square_feet" type="number" min="0">
+            </div>
+            <div>
+              <label for="status">Listing status</label>
+              <select id="status">
+                <option value="available">Available</option>
+                <option value="sold">Sold</option>
+                <option value="rented">Rented</option>
+              </select>
+            </div>
+            <div>
+              <label for="address">Street address *</label>
+              <input id="address" required>
+            </div>
+            <div>
+              <label for="city">City *</label>
+              <input id="city" required>
+            </div>
+            <div>
+              <label for="state">State *</label>
+              <select id="state" required>
+                <option value="">Choose a state</option>
+                <option>Alabama</option><option>Alaska</option><option>Arizona</option>
+                <option>Arkansas</option><option>California</option><option>Colorado</option>
+                <option>Connecticut</option><option>Delaware</option><option>Florida</option>
+                <option>Georgia</option><option>Hawaii</option><option>Idaho</option>
+                <option>Illinois</option><option>Indiana</option><option>Iowa</option>
+                <option>Kansas</option><option>Kentucky</option><option>Louisiana</option>
+                <option>Maine</option><option>Maryland</option><option>Massachusetts</option>
+                <option>Michigan</option><option>Minnesota</option><option>Mississippi</option>
+                <option>Missouri</option><option>Montana</option><option>Nebraska</option>
+                <option>Nevada</option><option>New Hampshire</option><option>New Jersey</option>
+                <option>New Mexico</option><option>New York</option><option>North Carolina</option>
+                <option>North Dakota</option><option>Ohio</option><option>Oklahoma</option>
+                <option>Oregon</option><option>Pennsylvania</option><option>Rhode Island</option>
+                <option>South Carolina</option><option>South Dakota</option><option>Tennessee</option>
+                <option>Texas</option><option>Utah</option><option>Vermont</option>
+                <option>Virginia</option><option>Washington</option><option>West Virginia</option>
+                <option>Wisconsin</option><option>Wyoming</option>
+              </select>
+            </div>
+            <div>
+              <label for="zip_code">ZIP code *</label>
+              <input id="zip_code" required>
+            </div>
+          </div>
+
+          <label for="description">Property description</label>
+          <textarea id="description" placeholder="Describe the property and its features..."></textarea>
+
+          <label for="photo">Property photograph</label>
+          <input id="photo" type="file" accept="image/jpeg,image/png,image/webp">
+          <p class="muted">Use a JPG, PNG, or WebP image. Maximum recommended size: 5 MB.</p>
+
+          <label for="image_url">Or paste an existing image URL</label>
+          <input id="image_url" type="url" placeholder="https://example.com/property-photo.jpg">
+
+          <div class="checkline">
+            <input id="featured" type="checkbox">
+            <label for="featured" style="margin:0">Feature this property on the homepage</label>
+          </div>
+
+          <button id="savePropertyButton" type="submit">Save Property</button>
+          <button id="cancelEditButton" class="secondary hidden" type="button">Cancel editing</button>
+        </form>
+        <div id="propertyMessage" class="notice hidden" role="status"></div>
+      </section>
+
+      <section id="inquiriesTab" class="panel hidden">
+        <h2>Customer Inquiries</h2>
+        <button type="button" class="secondary" id="refreshInquiries">Refresh inquiries</button>
+        <div id="inquiriesList" class="notice">Loading inquiries...</div>
+      </section>
+    </section>
+  </main>
+
+  <footer>Grandstone Estates LLC · Private Administration</footer>
+
+  <script>
+    const SUPABASE_URL = "https://hucxyvvecxwhxxspdmus.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_C0W5jFlmv-OQOhSZejNcyQ_4xfrB8xa";
+
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const $ = (id) => document.getElementById(id);
+    let editingId = null;
+
+    function showMessage(element, message, isError = false) {
+      element.textContent = message;
+      element.classList.remove("hidden");
+      element.style.background = isError ? "#fff0f0" : "#edf2f7";
+      element.style.color = isError ? "#9b2222" : "#263445";
+    }
+
+    function safeText(value) {
+      return value === null || value === undefined || value === ""
+        ? "Not provided"
+        : String(value);
+    }
+
+    async function checkAdmin() {
+      const { data: { session }, error } = await db.auth.getSession();
+
+      if (error || !session) {
+        showLogin();
+        return;
+      }
+
+      const { data, error: adminError } = await db.rpc("is_admin");
+
+      if (adminError || data !== true) {
+        await db.auth.signOut();
+        showLogin("This account is not authorized to access the admin dashboard.");
+        return;
+      }
+
+      $("loginPanel").classList.add("hidden");
+      $("dashboard").classList.remove("hidden");
+      $("logoutButton").classList.remove("hidden");
+
+      await loadProperties();
+      await loadInquiries();
+    }
+
+    function showLogin(message = "") {
+      $("dashboard").classList.add("hidden");
+      $("logoutButton").classList.add("hidden");
+      $("loginPanel").classList.remove("hidden");
+      if (message) showMessage($("loginMessage"), message, true);
+    }
+
+    $("loginForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = $("loginButton");
+      button.disabled = true;
+      button.textContent = "Signing in...";
+
+      const { error } = await db.auth.signInWithPassword({
+        email: $("email").value.trim(),
+        password: $("password").value
+      });
+
+      button.disabled = false;
+      button.textContent = "Sign in";
+
+      if (error) {
+        showMessage($("loginMessage"), error.message, true);
+        return;
+      }
+
+      $("loginMessage").classList.add("hidden");
+      await checkAdmin();
+    });
+
+    $("logoutButton").addEventListener("click", async () => {
+      await db.auth.signOut();
+      showLogin();
+    });
+
+    document.querySelectorAll("[data-tab]").forEach((button) => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll("[data-tab]").forEach((b) => b.classList.remove("active"));
+        button.classList.add("active");
+
+        ["propertiesTab", "addTab", "inquiriesTab"].forEach((id) => {
+          $(id).classList.toggle("hidden", id !== button.dataset.tab);
+        });
+      });
+    });
+
+    async function loadProperties() {
+      const list = $("propertiesList");
+      list.textContent = "Loading properties...";
+
+      const { data, error } = await db
+        .from("properties")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        list.textContent = "Could not load properties: " + error.message;
+        return;
+      }
+
+      list.replaceChildren();
+
+      if (!data || data.length === 0) {
+        list.textContent = "No properties have been added yet.";
+        return;
+      }
+
+      data.forEach((property) => {
+        const card = document.createElement("article");
+        card.className = "property";
+
+        if (property.image_url) {
+          const img = document.createElement("img");
+          img.src = property.image_url;
+          img.alt = property.title || "Property photograph";
+          img.loading = "lazy";
+          card.appendChild(img);
+        }
+
+        const heading = document.createElement("h3");
+        heading.textContent = safeText(property.title);
+        card.appendChild(heading);
+
+        const details = document.createElement("p");
+        details.className = "muted";
+        details.textContent =
+          "$" + Number(property.price || 0).toLocaleString("en-US") +
+          " · " + safeText(property.listing_type) +
+          " · " + safeText(property.status);
+        card.appendChild(details);
+
+        const address = document.createElement("p");
+        address.textContent = [
+          property.address, property.city, property.state, property.zip_code
+        ].filter(Boolean).join(", ");
+        card.appendChild(address);
+
+        const edit = document.createElement("button");
+        edit.type = "button";
+        edit.textContent = "Edit";
+        edit.addEventListener("click", () => editProperty(property));
+        card.appendChild(edit);
+
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "danger";
+        remove.textContent = "Delete";
+        remove.addEventListener("click", () => deleteProperty(property.id));
+        card.appendChild(remove);
+
+        list.appendChild(card);
+      });
+    }
+
+    function editProperty(property) {
+      editingId = property.id;
+      $("formHeading").textContent = "Edit Property";
+      $("savePropertyButton").textContent = "Update Property";
+      $("cancelEditButton").classList.remove("hidden");
+
+      [
+        "title", "property_type", "listing_type", "price", "bedrooms",
+        "bathrooms", "square_feet", "status", "address", "city",
+        "state", "zip_code", "description", "image_url"
+      ].forEach((field) => {
+        $(field).value = property[field] ?? "";
+      });
+
+      $("featured").checked = Boolean(property.featured);
+      $("photo").value = "";
+
+      document.querySelector('[data-tab="addTab"]').click();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetPropertyForm() {
+      editingId = null;
+      $("propertyForm").reset();
+      $("formHeading").textContent = "Add a New Property";
+      $("savePropertyButton").textContent = "Save Property";
+      $("cancelEditButton").classList.add("hidden");
+    }
+
+    $("cancelEditButton").addEventListener("click", resetPropertyForm);
+
+    async function uploadPhoto(file) {
+      if (!file) return null;
+
+      const allowed = ["image/jpeg", "image/png", "image/webp"];
+      if (!allowed.includes(file.type)) {
+        throw new Error("Please choose a JPG, PNG, or WebP image.");
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        throw new Error("The image must be 5 MB or smaller.");
+      }
+
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
+      const path = crypto.randomUUID() + "-" + safeName;
+
+      const { error } = await db.storage
+        .from("property-images")
+        .upload(path, file, { contentType: file.type, upsert: false });
+
+      if (error) throw error;
+
+      const { data } = db.storage
+        .from("property-images")
+        .getPublicUrl(path);
+
+      return data.publicUrl;
+    }
+
+    $("propertyForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const button = $("savePropertyButton");
+      button.disabled = true;
+      button.textContent = "Saving...";
+
+      try {
+        let imageUrl = $("image_url").value.trim() || null;
+        const file = $("photo").files[0];
+
+        if (file) {
+          imageUrl = await uploadPhoto(file);
+        }
+
+        const payload = {
+          title: $("title").value.trim(),
+          description: $("description").value.trim(),
+          property_type: $("property_type").value,
+          listing_type: $("listing_type").value,
+          price: Number($("price").value),
+          bedrooms: $("bedrooms").value ? Number($("bedrooms").value) : null,
+          bathrooms: $("bathrooms").value ? Number($("bathrooms").value) : null,
+          square_feet: $("square_feet").value ? Number($("square_feet").value) : null,
+          address: $("address").value.trim(),
+          city: $("city").value.trim(),
+          state: $("state").value,
+          zip_code: $("zip_code").value.trim(),
+          country: "United States",
+          image_url: imageUrl,
+          status: $("status").value,
+          featured: $("featured").checked
+        };
+
+        let propertyId = editingId;
+        let result;
+
+        if (editingId) {
+          result = await db.from("properties")
+            .update(payload)
+            .eq("id", editingId)
+            .select("id")
+            .single();
+        } else {
+          result = await db.from("properties")
+            .insert(payload)
+            .select("id")
+            .single();
+          if (result.data) propertyId = result.data.id;
+        }
+
+        if (result.error) throw result.error;
+
+        if (file && propertyId && imageUrl) {
+          const imageResult = await db.from("property_images").insert({
+            property_id: propertyId,
+            image_url: imageUrl
+          });
+          if (imageResult.error) {
+            console.warn("Property saved, but image history could not be saved:", imageResult.error.message);
+          }
+        }
+
+        showMessage($("propertyMessage"), editingId
+          ? "Property updated successfully."
+          : "Property added successfully.");
+
+        resetPropertyForm();
+        await loadProperties();
+        document.querySelector('[data-tab="propertiesTab"]').click();
+
+      } catch (error) {
+        showMessage($("propertyMessage"), error.message || "Could not save the property.", true);
+      } finally {
+        button.disabled = false;
+        button.textContent = editingId ? "Update Property" : "Save Property";
+      }
+    });
+
+    async function deleteProperty(id) {
+      if (!confirm("Are you sure you want to delete this property?")) return;
+
+      const { error } = await db.from("properties").delete().eq("id", id);
+
+      if (error) {
+        alert("Could not delete property: " + error.message);
+        return;
+      }
+
+      await loadProperties();
+    }
+
+    async function loadInquiries() {
+      const list = $("inquiriesList");
+      list.textContent = "Loading inquiries...";
+
+      const { data, error } = await db
+        .from("inquiries")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        list.textContent = "Could not load inquiries: " + error.message;
+        return;
+      }
+
+      list.replaceChildren();
+
+      if (!data || data.length === 0) {
+        list.textContent = "No customer inquiries have arrived yet.";
+        return;
+      }
+
+      data.forEach((inquiry) => {
+        const card = document.createElement("article");
+        card.className = "inquiry";
+
+        const heading = document.createElement("h3");
+        heading.textContent = safeText(inquiry.full_name);
+        card.appendChild(heading);
+
+        const email = document.createElement("p");
+        email.textContent = "Email: " + safeText(inquiry.email);
+        card.appendChild(email);
+
+        const phone = document.createElement("p");
+        phone.textContent = "Phone: " + safeText(inquiry.phone);
+        card.appendChild(phone);
+
+        const message = document.createElement("p");
+        message.textContent = "Message: " + safeText(inquiry.message);
+        card.appendChild(message);
+
+        const date = document.createElement("p");
+        date.className = "muted";
+        date.textContent = inquiry.created_at
+          ? new Date(inquiry.created_at).toLocaleString()
+          : "";
+        card.appendChild(date);
+
+        list.appendChild(card);
+      });
+    }
+
+    $("refreshProperties").addEventListener("click", loadProperties);
+    $("refreshInquiries").addEventListener("click", loadInquiries);
+
+    db.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT") showLogin();
+    });
+
+    checkAdmin();
+  </script>
+</body>
+</html>
