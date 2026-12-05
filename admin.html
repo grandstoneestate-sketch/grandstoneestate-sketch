@@ -235,9 +235,10 @@
           <label for="description">Property description</label>
           <textarea id="description" placeholder="Describe the property and its features..."></textarea>
 
-          <label for="photo">Property photograph</label>
-          <input id="photo" type="file" accept="image/jpeg,image/png,image/webp">
-          <p class="muted">Use a JPG, PNG, or WebP image. Maximum recommended size: 5 MB.</p>
+          <label for="photo">Property photographs</label>
+          <input id="photo" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+          <p class="muted">You can select several JPG, PNG, or WebP photos at once. Each photo must be 5 MB or smaller. The first uploaded photo becomes the cover photo when no cover photo URL is already set.</p>
+          <div id="photoSelection" class="notice hidden" aria-live="polite"></div>
 
           <label for="image_url">Or paste an existing image URL</label>
           <input id="image_url" type="url" placeholder="https://example.com/property-photo.jpg">
@@ -439,6 +440,8 @@
 
       $("featured").checked = Boolean(property.featured);
       $("photo").value = "";
+      $("photoSelection").classList.add("hidden");
+      $("photoSelection").textContent = "";
 
       document.querySelector('[data-tab="addTab"]').click();
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -447,6 +450,8 @@
     function resetPropertyForm() {
       editingId = null;
       $("propertyForm").reset();
+      $("photoSelection").classList.add("hidden");
+      $("photoSelection").textContent = "";
       $("formHeading").textContent = "Add a New Property";
       $("savePropertyButton").textContent = "Save Property";
       $("cancelEditButton").classList.add("hidden");
@@ -455,14 +460,12 @@
     $("cancelEditButton").addEventListener("click", resetPropertyForm);
 
     async function uploadPhoto(file) {
-      if (!file) return null;
-
       const allowed = ["image/jpeg", "image/png", "image/webp"];
       if (!allowed.includes(file.type)) {
-        throw new Error("Please choose a JPG, PNG, or WebP image.");
+        throw new Error(file.name + ": please choose a JPG, PNG, or WebP image.");
       }
       if (file.size > 5 * 1024 * 1024) {
-        throw new Error("The image must be 5 MB or smaller.");
+        throw new Error(file.name + ": the image must be 5 MB or smaller.");
       }
 
       const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
@@ -481,6 +484,21 @@
       return data.publicUrl;
     }
 
+    $("photo").addEventListener("change", () => {
+      const files = Array.from($("photo").files || []);
+      const selection = $("photoSelection");
+
+      if (!files.length) {
+        selection.classList.add("hidden");
+        selection.textContent = "";
+        return;
+      }
+
+      selection.textContent = files.length + " photo(s) selected: " +
+        files.map(file => file.name).join(", ");
+      selection.classList.remove("hidden");
+    });
+
     $("propertyForm").addEventListener("submit", async (event) => {
       event.preventDefault();
 
@@ -490,10 +508,16 @@
 
       try {
         let imageUrl = $("image_url").value.trim() || null;
-        const file = $("photo").files[0];
+        const files = Array.from($("photo").files || []);
+        const uploadedPhotoUrls = [];
 
-        if (file) {
-          imageUrl = await uploadPhoto(file);
+        for (const file of files) {
+          const uploadedUrl = await uploadPhoto(file);
+          uploadedPhotoUrls.push(uploadedUrl);
+        }
+
+        if (!imageUrl && uploadedPhotoUrls.length) {
+          imageUrl = uploadedPhotoUrls[0];
         }
 
         const payload = {
@@ -534,13 +558,18 @@
 
         if (result.error) throw result.error;
 
-        if (file && propertyId && imageUrl) {
-          const imageResult = await db.from("property_images").insert({
+        if (uploadedPhotoUrls.length && propertyId) {
+          const imageRows = uploadedPhotoUrls.map((url) => ({
             property_id: propertyId,
-            image_url: imageUrl
-          });
+            image_url: url
+          }));
+
+          const imageResult = await db.from("property_images").insert(imageRows);
           if (imageResult.error) {
-            console.warn("Property saved, but image history could not be saved:", imageResult.error.message);
+            throw new Error(
+              "The property was saved, but its extra photo records could not be saved: " +
+              imageResult.error.message
+            );
           }
         }
 
