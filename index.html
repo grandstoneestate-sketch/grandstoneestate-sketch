@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -16,53 +15,19 @@
       --muted: #6d7888;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      color: var(--text);
-      background: var(--cream);
-      line-height: 1.6;
-    }
+    body { margin: 0; font-family: Arial, sans-serif; color: var(--text); background: var(--cream); line-height: 1.6; }
     a { color: inherit; text-decoration: none; }
-    header {
-      background: var(--navy);
-      color: white;
-      padding: 18px 6%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 16px;
-    }
+    header { background: var(--navy); color: white; padding: 18px 6%; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
     .brand { font-size: 22px; font-weight: 800; }
     .brand span { color: var(--gold); }
     nav { display: flex; gap: 22px; flex-wrap: wrap; }
     nav a:hover { color: var(--gold); }
-    .hero {
-      min-height: 440px;
-      padding: 85px 7%;
-      color: white;
-      display: flex;
-      align-items: center;
-      background:
-        linear-gradient(90deg, rgba(8,23,43,.88), rgba(8,23,43,.35)),
-        url("https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1800&q=85")
-        center/cover;
-    }
+    .hero { min-height: 440px; padding: 85px 7%; color: white; display: flex; align-items: center; background: linear-gradient(90deg, rgba(8,23,43,.88), rgba(8,23,43,.35)), url("https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1800&q=85") center/cover; }
     .hero-content { max-width: 680px; }
     .hero h1 { font-size: clamp(36px, 5vw, 58px); line-height: 1.12; margin: 0 0 18px; }
     .hero p { font-size: 18px; max-width: 580px; }
     .gold { color: var(--gold); }
-    .btn {
-      display: inline-block;
-      background: var(--gold);
-      color: var(--navy);
-      border: 0;
-      border-radius: 5px;
-      padding: 13px 22px;
-      font-weight: bold;
-      cursor: pointer;
-    }
+    .btn { display: inline-block; background: var(--gold); color: var(--navy); border: 0; border-radius: 5px; padding: 13px 22px; font-weight: bold; cursor: pointer; }
     .btn:hover { opacity: .9; }
     section { padding: 65px 6%; }
     .section-title { text-align: center; margin: 0 auto 30px; max-width: 700px; }
@@ -70,226 +35,74 @@
     .section-title p { color: var(--muted); }
     .filters {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 12px;
-      margin-bottom: 28px;
+      margin-bottom: 14px;
+      align-items: end;
     }
-    input, select, textarea {
-      width: 100%;
-      padding: 13px;
-      border: 1px solid #d8dce3;
-      border-radius: 5px;
-      font: inherit;
-      background: white;
-    }
-    .property-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 22px;
-    }
-    .property-card {
-      background: white;
-      border-radius: 9px;
-      overflow: hidden;
-      box-shadow: 0 5px 20px rgba(16,35,63,.08);
-    }
+    .filter-field label { display: block; font-size: 13px; font-weight: 700; color: var(--navy); margin: 0 0 5px 2px; }
+    input, select, textarea { width: 100%; padding: 13px; border: 1px solid #d8dce3; border-radius: 5px; font: inherit; background: white; }
+    .filter-actions { display: flex; justify-content: flex-end; margin-bottom: 28px; }
+    .clear-btn { border: 1px solid var(--navy); background: white; color: var(--navy); border-radius: 5px; padding: 10px 16px; font-weight: bold; cursor: pointer; }
+    .clear-btn:hover { background: #edf1f5; }
+    .property-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px; }
+    .property-card { background: white; border-radius: 9px; overflow: hidden; box-shadow: 0 5px 20px rgba(16,35,63,.08); }
     .property-card img { width: 100%; height: 210px; object-fit: cover; background: #e8e8e8; }
     .property-info { padding: 19px; }
     .property-info h3 { color: var(--navy); margin: 5px 0; }
     .price { color: #9b752e; font-size: 21px; font-weight: bold; }
-    .tag {
-      display: inline-block;
-      background: #f3ead8;
-      color: #76551e;
-      padding: 4px 9px;
-      border-radius: 4px;
-      font-size: 12px;
-      font-weight: bold;
-    }
+    .tag { display: inline-block; background: #f3ead8; color: #76551e; padding: 4px 9px; border-radius: 4px; font-size: 12px; font-weight: bold; }
     .details { color: var(--muted); font-size: 14px; }
-    .empty, .notice {
-      text-align: center;
-      background: white;
-      border-radius: 8px;
-      padding: 24px;
-      color: var(--muted);
-    }
+    .empty, .notice { text-align: center; background: white; border-radius: 8px; padding: 24px; color: var(--muted); }
     .about { background: white; }
     .about-content { max-width: 900px; margin: auto; text-align: center; }
-    .contact-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 28px;
-    }
-    .contact-box {
-      background: white;
-      padding: 25px;
-      border-radius: 8px;
-    }
+    .contact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 28px; }
+    .contact-box { background: white; padding: 25px; border-radius: 8px; }
     .contact-box h3 { color: var(--navy); }
     form { display: grid; gap: 13px; }
-    footer {
-      background: #0b192c;
-      color: white;
-      padding: 35px 6%;
-      text-align: center;
-    }
+    footer { background: #0b192c; color: white; padding: 35px 6%; text-align: center; }
     footer p { color: #c7ced8; }
-    .whatsapp {
-      position: fixed;
-      right: 20px;
-      bottom: 20px;
-      background: #20b95a;
-      color: white;
-      padding: 13px 18px;
-      border-radius: 30px;
-      font-weight: bold;
-      box-shadow: 0 4px 15px #0003;
-      z-index: 5;
-    }
-
+    .whatsapp { position: fixed; right: 20px; bottom: 20px; background: #20b95a; color: white; padding: 13px 18px; border-radius: 30px; font-weight: bold; box-shadow: 0 4px 15px #0003; z-index: 5; }
     .property-card { cursor: pointer; transition: transform .18s ease, box-shadow .18s ease; }
-    .property-card:hover, .property-card:focus-visible {
-      transform: translateY(-3px);
-      box-shadow: 0 9px 26px rgba(16,35,63,.16);
-      outline: 2px solid var(--gold);
-      outline-offset: 2px;
-    }
-    .property-modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 20;
-      background: rgba(5,15,29,.78);
-      padding: 24px;
-      overflow-y: auto;
-    }
+    .property-card:hover, .property-card:focus-visible { transform: translateY(-3px); box-shadow: 0 9px 26px rgba(16,35,63,.16); outline: 2px solid var(--gold); outline-offset: 2px; }
+    .property-modal { display: none; position: fixed; inset: 0; z-index: 20; background: rgba(5,15,29,.78); padding: 24px; overflow-y: auto; }
     .property-modal.open { display: block; }
-    .property-dialog {
-      position: relative;
-      max-width: 850px;
-      margin: 30px auto;
-      padding: 26px;
-      background: white;
-      border-radius: 12px;
-      box-shadow: 0 15px 50px #0005;
-    }
-    .modal-close {
-      position: absolute;
-      top: 12px;
-      right: 14px;
-      border: 0;
-      background: var(--navy);
-      color: white;
-      border-radius: 50%;
-      width: 38px;
-      height: 38px;
-      font-size: 24px;
-      cursor: pointer;
-    }
-    .modal-gallery {
-      margin: 18px 0;
-    }
-    .gallery-main {
-      position: relative;
-      background: #101820;
-      border-radius: 9px;
-      overflow: hidden;
-    }
-    .gallery-main img {
-      display: block;
-      width: 100%;
-      height: min(55vw, 480px);
-      min-height: 220px;
-      object-fit: contain;
-      background: #101820;
-    }
-    .gallery-count {
-      position: absolute;
-      left: 12px;
-      bottom: 12px;
-      background: rgba(0,0,0,.68);
-      color: white;
-      padding: 5px 10px;
-      border-radius: 20px;
-      font-size: 13px;
-    }
-    .gallery-arrow {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      border: 0;
-      border-radius: 50%;
-      width: 42px;
-      height: 42px;
-      background: rgba(255,255,255,.92);
-      color: var(--navy);
-      font-size: 25px;
-      cursor: pointer;
-    }
+    .property-dialog { position: relative; max-width: 850px; margin: 30px auto; padding: 26px; background: white; border-radius: 12px; box-shadow: 0 15px 50px #0005; }
+    .modal-close { position: absolute; top: 12px; right: 14px; border: 0; background: var(--navy); color: white; border-radius: 50%; width: 38px; height: 38px; font-size: 24px; cursor: pointer; }
+    .modal-gallery { margin: 18px 0; }
+    .gallery-main { position: relative; background: #101820; border-radius: 9px; overflow: hidden; }
+    .gallery-main img { display: block; width: 100%; height: min(55vw, 480px); min-height: 220px; object-fit: contain; background: #101820; }
+    .gallery-count { position: absolute; left: 12px; bottom: 12px; background: rgba(0,0,0,.68); color: white; padding: 5px 10px; border-radius: 20px; font-size: 13px; }
+    .gallery-arrow { position: absolute; top: 50%; transform: translateY(-50%); border: 0; border-radius: 50%; width: 42px; height: 42px; background: rgba(255,255,255,.92); color: var(--navy); font-size: 25px; cursor: pointer; }
     .gallery-prev { left: 12px; }
     .gallery-next { right: 12px; }
-    .gallery-thumbnails {
-      display: flex;
-      gap: 9px;
-      overflow-x: auto;
-      padding: 10px 2px 5px;
-    }
-    .gallery-thumbnails button {
-      flex: 0 0 86px;
-      border: 2px solid transparent;
-      border-radius: 6px;
-      padding: 0;
-      overflow: hidden;
-      background: white;
-      cursor: pointer;
-    }
+    .gallery-thumbnails { display: flex; gap: 9px; overflow-x: auto; padding: 10px 2px 5px; }
+    .gallery-thumbnails button { flex: 0 0 86px; border: 2px solid transparent; border-radius: 6px; padding: 0; overflow: hidden; background: white; cursor: pointer; }
     .gallery-thumbnails button.active { border-color: var(--gold); }
-    .gallery-thumbnails img {
-      display: block;
-      width: 82px;
-      height: 65px;
-      object-fit: cover;
-    }
-    .modal-details {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 12px;
-      margin: 18px 0;
-    }
-    .modal-detail {
-      background: var(--cream);
-      padding: 12px;
-      border-radius: 7px;
-    }
+    .gallery-thumbnails img { display: block; width: 82px; height: 65px; object-fit: cover; }
+    .modal-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 18px 0; }
+    .modal-detail { background: var(--cream); padding: 12px; border-radius: 7px; }
     .modal-detail strong { display: block; color: var(--navy); }
     .modal-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
     .modal-actions a { text-align: center; }
     @media(max-width: 600px) {
+      header { justify-content: center; }
+      nav { justify-content: center; gap: 14px; }
+      .hero { padding: 65px 6%; }
+      section { padding: 48px 5%; }
       .property-modal { padding: 10px; }
       .property-dialog { margin: 10px auto; padding: 20px 15px; }
       .gallery-main img { height: 58vw; min-height: 190px; }
       .gallery-thumbnails button { flex-basis: 72px; }
       .gallery-thumbnails img { width: 68px; height: 55px; }
     }
-
-    @media(max-width: 600px) {
-      header { justify-content: center; }
-      nav { justify-content: center; gap: 14px; }
-      .hero { padding: 65px 6%; }
-      section { padding: 48px 5%; }
-    }
   </style>
 </head>
 <body>
-
 <header>
   <div class="brand">GRANDSTONE <span>ESTATES</span></div>
   <nav>
-    <a href="#home">Home</a>
-    <a href="#properties">Properties</a>
-    <a href="#about">About Us</a>
-    <a href="#contact">Contact</a>
+    <a href="#home">Home</a><a href="#properties">Properties</a><a href="#about">About Us</a><a href="#contact">Contact</a>
   </nav>
 </header>
 
@@ -310,19 +123,69 @@
     </div>
 
     <div class="filters">
-      <input id="search" type="search" placeholder="Search city, state or ZIP">
-      <select id="listingFilter">
-        <option value="">For Sale or Rent</option>
-        <option value="sale">For Sale</option>
-        <option value="rent">For Rent</option>
-      </select>
-      <select id="typeFilter">
-        <option value="">All Property Types</option>
-        <option value="house">House</option>
-        <option value="apartment">Apartment</option>
-        <option value="condo">Condo</option>
-        <option value="townhouse">Townhouse</option>
-      </select>
+      <div class="filter-field">
+        <label for="search">Keyword search</label>
+        <input id="search" type="search" placeholder="Search title, address or ZIP">
+      </div>
+      <div class="filter-field">
+        <label for="stateFilter">State</label>
+        <select id="stateFilter">
+          <option value="">All 50 States</option>
+          <option value="Alabama">Alabama</option><option value="Alaska">Alaska</option>
+          <option value="Arizona">Arizona</option><option value="Arkansas">Arkansas</option>
+          <option value="California">California</option><option value="Colorado">Colorado</option>
+          <option value="Connecticut">Connecticut</option><option value="Delaware">Delaware</option>
+          <option value="Florida">Florida</option><option value="Georgia">Georgia</option>
+          <option value="Hawaii">Hawaii</option><option value="Idaho">Idaho</option>
+          <option value="Illinois">Illinois</option><option value="Indiana">Indiana</option>
+          <option value="Iowa">Iowa</option><option value="Kansas">Kansas</option>
+          <option value="Kentucky">Kentucky</option><option value="Louisiana">Louisiana</option>
+          <option value="Maine">Maine</option><option value="Maryland">Maryland</option>
+          <option value="Massachusetts">Massachusetts</option><option value="Michigan">Michigan</option>
+          <option value="Minnesota">Minnesota</option><option value="Mississippi">Mississippi</option>
+          <option value="Missouri">Missouri</option><option value="Montana">Montana</option>
+          <option value="Nebraska">Nebraska</option><option value="Nevada">Nevada</option>
+          <option value="New Hampshire">New Hampshire</option><option value="New Jersey">New Jersey</option>
+          <option value="New Mexico">New Mexico</option><option value="New York">New York</option>
+          <option value="North Carolina">North Carolina</option><option value="North Dakota">North Dakota</option>
+          <option value="Ohio">Ohio</option><option value="Oklahoma">Oklahoma</option>
+          <option value="Oregon">Oregon</option><option value="Pennsylvania">Pennsylvania</option>
+          <option value="Rhode Island">Rhode Island</option><option value="South Carolina">South Carolina</option>
+          <option value="South Dakota">South Dakota</option><option value="Tennessee">Tennessee</option>
+          <option value="Texas">Texas</option><option value="Utah">Utah</option>
+          <option value="Vermont">Vermont</option><option value="Virginia">Virginia</option>
+          <option value="Washington">Washington</option><option value="West Virginia">West Virginia</option>
+          <option value="Wisconsin">Wisconsin</option><option value="Wyoming">Wyoming</option>
+        </select>
+      </div>
+      <div class="filter-field">
+        <label for="cityFilter">City</label>
+        <input id="cityFilter" type="search" placeholder="Enter city">
+      </div>
+      <div class="filter-field">
+        <label for="listingFilter">Listing type</label>
+        <select id="listingFilter">
+          <option value="">For Sale or Rent</option><option value="sale">For Sale</option><option value="rent">For Rent</option>
+        </select>
+      </div>
+      <div class="filter-field">
+        <label for="typeFilter">Property type</label>
+        <select id="typeFilter">
+          <option value="">All Property Types</option><option value="house">House</option>
+          <option value="apartment">Apartment</option><option value="condo">Condo</option><option value="townhouse">Townhouse</option>
+        </select>
+      </div>
+      <div class="filter-field">
+        <label for="minPrice">Minimum price (USD)</label>
+        <input id="minPrice" type="number" min="0" step="1000" placeholder="No minimum">
+      </div>
+      <div class="filter-field">
+        <label for="maxPrice">Maximum price (USD)</label>
+        <input id="maxPrice" type="number" min="0" step="1000" placeholder="No maximum">
+      </div>
+    </div>
+    <div class="filter-actions">
+      <button type="button" class="clear-btn" id="clearFilters">Clear all filters</button>
     </div>
 
     <div id="status" class="notice">Loading properties...</div>
@@ -338,9 +201,7 @@
 
   <section class="about" id="about">
     <div class="about-content">
-      <div class="section-title">
-        <h2>About Grandstone Estates</h2>
-      </div>
+      <div class="section-title"><h2>About Grandstone Estates</h2></div>
       <p>Grandstone Estates is a real estate company focused on helping individuals, families, and first-time buyers find affordable and comfortable homes across the United States.</p>
       <p>We offer residential properties, apartments, houses for sale, and rental opportunities at reasonable prices.</p>
       <p>Our goal is to make finding a home simple and accessible by providing customers with property options that suit different budgets and lifestyles. We are committed to providing reliable property information, helpful customer service, and convenient housing opportunities.</p>
@@ -348,10 +209,7 @@
   </section>
 
   <section id="contact">
-    <div class="section-title">
-      <h2>Get in Touch</h2>
-      <p>Have a question about a property? Contact our team.</p>
-    </div>
+    <div class="section-title"><h2>Get in Touch</h2><p>Have a question about a property? Contact our team.</p></div>
     <div class="contact-grid">
       <div class="contact-box">
         <h3>Contact Information</h3>
@@ -388,14 +246,17 @@
 
   const SUPABASE_URL = "https://hucxyvvecxwhxxspdmus.supabase.co";
   const SUPABASE_KEY = "sb_publishable_C0W5jFlmv-OQOhSZejNcyQ_4xfrB8xa";
-
   const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
   const grid = document.getElementById("propertyGrid");
   const statusBox = document.getElementById("status");
   const searchInput = document.getElementById("search");
+  const stateFilter = document.getElementById("stateFilter");
+  const cityFilter = document.getElementById("cityFilter");
   const listingFilter = document.getElementById("listingFilter");
   const typeFilter = document.getElementById("typeFilter");
+  const minPriceInput = document.getElementById("minPrice");
+  const maxPriceInput = document.getElementById("maxPrice");
   const propertyModal = document.getElementById("propertyModal");
   const propertyModalContent = document.getElementById("propertyModalContent");
   const closePropertyModal = document.getElementById("closePropertyModal");
@@ -414,63 +275,41 @@
 
   async function openPropertyDetails(property) {
     propertyModalContent.replaceChildren();
-
     const title = document.createElement("h2");
     title.id = "modalTitle";
     title.textContent = property.title || "Property Details";
-
     const price = document.createElement("p");
     price.className = "price";
     price.textContent = formatPrice(property.price, property.listing_type);
-
     const gallery = document.createElement("div");
     gallery.className = "modal-gallery";
 
     const photoUrls = [];
     if (property.image_url) photoUrls.push(property.image_url);
-
     const { data: extraImages, error: imageError } = await supabase
-      .from("property_images")
-      .select("image_url")
-      .eq("property_id", property.id);
-
-    if (imageError) {
-      console.warn("Additional property photos could not be loaded:", imageError);
-    } else {
-      (extraImages || []).forEach(item => {
-        if (item.image_url && !photoUrls.includes(item.image_url)) photoUrls.push(item.image_url);
-      });
-    }
-
-    if (!photoUrls.length) {
-      photoUrls.push("https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=900&q=80");
-    }
+      .from("property_images").select("image_url").eq("property_id", property.id);
+    if (imageError) console.warn("Additional property photos could not be loaded:", imageError);
+    else (extraImages || []).forEach(item => {
+      if (item.image_url && !photoUrls.includes(item.image_url)) photoUrls.push(item.image_url);
+    });
+    if (!photoUrls.length) photoUrls.push("https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=900&q=80");
 
     const mainFrame = document.createElement("div");
     mainFrame.className = "gallery-main";
     const mainImage = document.createElement("img");
     mainImage.alt = (property.title || "Property") + " photo 1";
     mainFrame.append(mainImage);
-
     const previousButton = document.createElement("button");
-    previousButton.type = "button";
-    previousButton.className = "gallery-arrow gallery-prev";
-    previousButton.setAttribute("aria-label", "Previous photo");
-    previousButton.textContent = "‹";
-
+    previousButton.type = "button"; previousButton.className = "gallery-arrow gallery-prev";
+    previousButton.setAttribute("aria-label", "Previous photo"); previousButton.textContent = "‹";
     const nextButton = document.createElement("button");
-    nextButton.type = "button";
-    nextButton.className = "gallery-arrow gallery-next";
-    nextButton.setAttribute("aria-label", "Next photo");
-    nextButton.textContent = "›";
-
+    nextButton.type = "button"; nextButton.className = "gallery-arrow gallery-next";
+    nextButton.setAttribute("aria-label", "Next photo"); nextButton.textContent = "›";
     const photoCount = document.createElement("span");
     photoCount.className = "gallery-count";
-
     const thumbnails = document.createElement("div");
     thumbnails.className = "gallery-thumbnails";
     thumbnails.setAttribute("aria-label", "Property photo thumbnails");
-
     let activePhoto = 0;
     const thumbnailButtons = [];
 
@@ -484,30 +323,21 @@
         button.setAttribute("aria-pressed", i === activePhoto ? "true" : "false");
       });
     }
-
     photoUrls.forEach((url, index) => {
       const thumbnailButton = document.createElement("button");
       thumbnailButton.type = "button";
       thumbnailButton.setAttribute("aria-label", "Show photo " + (index + 1));
       const thumbnailImage = document.createElement("img");
-      thumbnailImage.src = url;
-      thumbnailImage.alt = "";
-      thumbnailImage.loading = "lazy";
+      thumbnailImage.src = url; thumbnailImage.alt = ""; thumbnailImage.loading = "lazy";
       thumbnailButton.append(thumbnailImage);
       thumbnailButton.addEventListener("click", () => showPhoto(index));
-      thumbnailButtons.push(thumbnailButton);
-      thumbnails.append(thumbnailButton);
+      thumbnailButtons.push(thumbnailButton); thumbnails.append(thumbnailButton);
     });
-
     previousButton.addEventListener("click", () => showPhoto(activePhoto - 1));
     nextButton.addEventListener("click", () => showPhoto(activePhoto + 1));
-
     if (photoUrls.length < 2) {
-      previousButton.hidden = true;
-      nextButton.hidden = true;
-      thumbnails.hidden = true;
+      previousButton.hidden = true; nextButton.hidden = true; thumbnails.hidden = true;
     }
-
     mainFrame.append(previousButton, nextButton, photoCount);
     gallery.append(mainFrame, thumbnails);
     showPhoto(0);
@@ -518,9 +348,7 @@
     addModalDetail(details, "Property Type", property.property_type);
     addModalDetail(details, "Bedrooms", property.bedrooms);
     addModalDetail(details, "Bathrooms", property.bathrooms);
-    if (property.square_feet) {
-      addModalDetail(details, "Square Feet", Number(property.square_feet).toLocaleString("en-US"));
-    }
+    if (property.square_feet) addModalDetail(details, "Square Feet", Number(property.square_feet).toLocaleString("en-US"));
     addModalDetail(details, "Address", property.address);
     addModalDetail(details, "City", property.city);
     addModalDetail(details, "State", property.state);
@@ -531,7 +359,6 @@
     descriptionHeading.textContent = "About This Property";
     const description = document.createElement("p");
     description.textContent = property.description || "Please contact our team for more information about this property.";
-
     const actions = document.createElement("div");
     actions.className = "modal-actions";
     const whatsapp = document.createElement("a");
@@ -540,17 +367,14 @@
       "Hello Grandstone Estates, I am interested in " + (property.title || "this property") +
       (property.city ? " in " + property.city : "") + ". Please send me more information."
     );
-    whatsapp.target = "_blank";
-    whatsapp.rel = "noopener";
+    whatsapp.target = "_blank"; whatsapp.rel = "noopener";
     whatsapp.textContent = "Ask About This Property on WhatsApp";
-
     const email = document.createElement("a");
     email.className = "btn";
     email.href = "mailto:grandstone.estate@gmail.com?subject=" +
       encodeURIComponent("Property inquiry: " + (property.title || "Available property"));
     email.textContent = "Email Us";
     actions.append(whatsapp, email);
-
     propertyModalContent.append(title, price, gallery, details, descriptionHeading, description, actions);
     propertyModal.classList.add("open");
     propertyModal.setAttribute("aria-hidden", "false");
@@ -563,16 +387,12 @@
     propertyModal.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
   }
-
   closePropertyModal.addEventListener("click", hidePropertyDetails);
-  propertyModal.addEventListener("click", event => {
-    if (event.target === propertyModal) hidePropertyDetails();
-  });
+  propertyModal.addEventListener("click", event => { if (event.target === propertyModal) hidePropertyDetails(); });
   document.addEventListener("keydown", event => {
     if (!propertyModal.classList.contains("open")) return;
-    if (event.key === "Escape") {
-      hidePropertyDetails();
-    } else if (event.key === "ArrowLeft") {
+    if (event.key === "Escape") hidePropertyDetails();
+    else if (event.key === "ArrowLeft") {
       const previous = propertyModalContent.querySelector(".gallery-prev");
       if (previous && !previous.hidden) previous.click();
     } else if (event.key === "ArrowRight") {
@@ -582,35 +402,42 @@
   });
 
   document.getElementById("year").textContent = new Date().getFullYear();
-
   let properties = [];
 
   function formatPrice(price, listingType) {
     const amount = Number(price);
     if (!Number.isFinite(amount)) return "Contact for price";
-    return amount.toLocaleString("en-US", {
-      style: "currency",
-      currency: "USD",
-      maximumFractionDigits: 0
-    }) + (listingType === "rent" ? " / month" : "");
+    return amount.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }) +
+      (listingType === "rent" ? " / month" : "");
   }
 
   function renderProperties() {
     const term = searchInput.value.trim().toLowerCase();
+    const state = stateFilter.value.toLowerCase();
+    const city = cityFilter.value.trim().toLowerCase();
     const listing = listingFilter.value;
     const type = typeFilter.value;
+    const minPrice = minPriceInput.value === "" ? null : Number(minPriceInput.value);
+    const maxPrice = maxPriceInput.value === "" ? null : Number(maxPriceInput.value);
 
     const filtered = properties.filter(p => {
       const location = [p.city, p.state, p.zip_code, p.address].filter(Boolean).join(" ").toLowerCase();
+      const propertyPrice = Number(p.price);
       return (!term || location.includes(term) || (p.title || "").toLowerCase().includes(term))
+        && (!state || String(p.state || "").toLowerCase() === state)
+        && (!city || String(p.city || "").toLowerCase().includes(city))
         && (!listing || p.listing_type === listing)
-        && (!type || p.property_type === type);
+        && (!type || p.property_type === type)
+        && (minPrice === null || (Number.isFinite(propertyPrice) && propertyPrice >= minPrice))
+        && (maxPrice === null || (Number.isFinite(propertyPrice) && propertyPrice <= maxPrice));
     });
 
-    grid.innerHTML = "";
-
+    grid.replaceChildren();
     if (!filtered.length) {
-      grid.innerHTML = '<div class="empty">No matching properties found. Please try another search or contact our team.</div>';
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "No matching properties found. Please adjust your filters or contact our team.";
+      grid.append(empty);
       return;
     }
 
@@ -623,37 +450,23 @@
       card.addEventListener("click", () => openPropertyDetails(p));
       card.addEventListener("keydown", event => {
         if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          openPropertyDetails(p);
+          event.preventDefault(); openPropertyDetails(p);
         }
       });
-
       const img = document.createElement("img");
       img.src = p.image_url || "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=900&q=80";
-      img.alt = p.title || "Property";
-      img.loading = "lazy";
-      img.onerror = () => {
-        img.src = "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=900&q=80";
-      };
-
+      img.alt = p.title || "Property"; img.loading = "lazy";
+      img.onerror = () => { img.src = "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=900&q=80"; };
       const info = document.createElement("div");
       info.className = "property-info";
-
       const tag = document.createElement("span");
-      tag.className = "tag";
-      tag.textContent = p.listing_type === "rent" ? "FOR RENT" : "FOR SALE";
-
+      tag.className = "tag"; tag.textContent = p.listing_type === "rent" ? "FOR RENT" : "FOR SALE";
       const heading = document.createElement("h3");
       heading.textContent = p.title || "Available Property";
-
       const price = document.createElement("div");
-      price.className = "price";
-      price.textContent = formatPrice(p.price, p.listing_type);
-
+      price.className = "price"; price.textContent = formatPrice(p.price, p.listing_type);
       const location = document.createElement("p");
-      location.className = "details";
-      location.textContent = [p.city, p.state, p.zip_code].filter(Boolean).join(", ");
-
+      location.className = "details"; location.textContent = [p.city, p.state, p.zip_code].filter(Boolean).join(", ");
       const details = document.createElement("p");
       details.className = "details";
       details.textContent = [
@@ -661,75 +474,68 @@
         p.bathrooms ? `${p.bathrooms} bathrooms` : "",
         p.square_feet ? `${Number(p.square_feet).toLocaleString()} sq ft` : ""
       ].filter(Boolean).join(" · ");
-
       const description = document.createElement("p");
       description.textContent = p.description || "";
-
       const contact = document.createElement("a");
       contact.className = "btn";
       contact.href = "mailto:grandstone.estate@gmail.com?subject=" +
         encodeURIComponent("Property inquiry: " + (p.title || "Available property"));
       contact.textContent = "Ask About This Property";
       contact.addEventListener("click", event => event.stopPropagation());
-
       info.append(tag, heading, price, location, details, description, contact);
-      card.append(img, info);
-      grid.append(card);
+      card.append(img, info); grid.append(card);
     });
   }
 
   async function loadProperties() {
     statusBox.textContent = "Loading properties...";
-    const { data, error } = await supabase
-      .from("properties")
-      .select("*")
-      .eq("status", "available")
-      .order("created_at", { ascending: false });
-
+    const { data, error } = await supabase.from("properties")
+      .select("*").eq("status", "available").order("created_at", { ascending: false });
     if (error) {
       console.error("Property loading error:", error);
       statusBox.textContent = "We couldn't load properties right now. Please contact our team.";
       return;
     }
-
     properties = data || [];
     statusBox.textContent = properties.length
       ? `${properties.length} available ${properties.length === 1 ? "property" : "properties"}`
       : "New property listings are coming soon. Please check back or contact us.";
-
     renderProperties();
   }
 
-  [searchInput, listingFilter, typeFilter].forEach(control => {
-    control.addEventListener("input", renderProperties);
-    control.addEventListener("change", renderProperties);
+  [searchInput, stateFilter, cityFilter, listingFilter, typeFilter, minPriceInput, maxPriceInput]
+    .forEach(control => {
+      control.addEventListener("input", renderProperties);
+      control.addEventListener("change", renderProperties);
+    });
+
+  document.getElementById("clearFilters").addEventListener("click", () => {
+    searchInput.value = "";
+    stateFilter.value = "";
+    cityFilter.value = "";
+    listingFilter.value = "";
+    typeFilter.value = "";
+    minPriceInput.value = "";
+    maxPriceInput.value = "";
+    renderProperties();
   });
 
   document.getElementById("inquiryForm").addEventListener("submit", async event => {
     event.preventDefault();
-
     const button = document.getElementById("submitBtn");
     const formStatus = document.getElementById("formStatus");
-    button.disabled = true;
-    button.textContent = "Sending...";
-    formStatus.textContent = "";
-
+    button.disabled = true; button.textContent = "Sending..."; formStatus.textContent = "";
     const inquiry = {
       full_name: document.getElementById("fullName").value.trim(),
       email: document.getElementById("email").value.trim(),
       phone: document.getElementById("phone").value.trim(),
       message: document.getElementById("message").value.trim()
     };
-
     if (!inquiry.full_name || !inquiry.email || !inquiry.message) {
       formStatus.textContent = "Please complete all required fields.";
-      button.disabled = false;
-      button.textContent = "Send Inquiry";
-      return;
+      button.disabled = false; button.textContent = "Send Inquiry"; return;
     }
-
     const { error } = await supabase.from("inquiries").insert([inquiry]);
-
     if (error) {
       console.error("Inquiry submission error:", error);
       formStatus.textContent = "Sorry, your inquiry could not be sent. Please email or call us.";
@@ -737,9 +543,7 @@
       formStatus.textContent = "Thank you! Your inquiry has been sent successfully.";
       event.target.reset();
     }
-
-    button.disabled = false;
-    button.textContent = "Send Inquiry";
+    button.disabled = false; button.textContent = "Send Inquiry";
   });
 
   loadProperties();
