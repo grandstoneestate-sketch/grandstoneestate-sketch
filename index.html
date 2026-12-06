@@ -53,6 +53,19 @@
     .price { color: #9b752e; font-size: 21px; font-weight: bold; }
     .tag { display: inline-block; background: #f3ead8; color: #76551e; padding: 4px 9px; border-radius: 4px; font-size: 12px; font-weight: bold; }
     .details { color: var(--muted); font-size: 14px; }
+    /* Keep homepage descriptions tidy; the full text remains in the property details window. */
+    .property-description {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.55;
+      margin: 12px 0 16px;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+      line-clamp: 3;
+      overflow: hidden;
+      min-height: calc(1.55em * 3);
+    }
     .empty, .notice { text-align: center; background: white; border-radius: 8px; padding: 24px; color: var(--muted); }
     .about { background: white; }
     .about-content { max-width: 900px; margin: auto; text-align: center; }
@@ -475,7 +488,8 @@
         p.square_feet ? `${Number(p.square_feet).toLocaleString()} sq ft` : ""
       ].filter(Boolean).join(" · ");
       const description = document.createElement("p");
-      description.textContent = p.description || "";
+      description.className = "property-description";
+      description.textContent = p.description || "Contact us for more details about this property.";
       const contact = document.createElement("a");
       contact.className = "btn";
       contact.href = "mailto:grandstone.estate@gmail.com?subject=" +
