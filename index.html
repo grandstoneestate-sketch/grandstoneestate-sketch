@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -53,19 +54,21 @@
     .price { color: #9b752e; font-size: 21px; font-weight: bold; }
     .tag { display: inline-block; background: #f3ead8; color: #76551e; padding: 4px 9px; border-radius: 4px; font-size: 12px; font-weight: bold; }
     .details { color: var(--muted); font-size: 14px; }
-    /* Keep homepage descriptions tidy; the full text remains in the property details window. */
+
+    /* Short, clean property descriptions on homepage cards */
     .property-description {
       color: var(--muted);
-      font-size: 14px;
-      line-height: 1.55;
-      margin: 12px 0 16px;
+      font-size: 13px;
+      line-height: 1.5;
+      margin: 10px 0 14px;
       display: -webkit-box;
       -webkit-box-orient: vertical;
-      -webkit-line-clamp: 3;
-      line-clamp: 3;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
       overflow: hidden;
-      min-height: calc(1.55em * 3);
+      min-height: calc(1.5em * 2);
     }
+
     .empty, .notice { text-align: center; background: white; border-radius: 8px; padding: 24px; color: var(--muted); }
     .about { background: white; }
     .about-content { max-width: 900px; margin: auto; text-align: center; }
@@ -489,7 +492,12 @@
       ].filter(Boolean).join(" · ");
       const description = document.createElement("p");
       description.className = "property-description";
-      description.textContent = p.description || "Contact us for more details about this property.";
+
+      const fullDescription = p.description || "Contact us for more details about this property.";
+      description.textContent = fullDescription.length > 100
+        ? fullDescription.slice(0, 100).trimEnd() + "..."
+        : fullDescription;
+
       const contact = document.createElement("a");
       contact.className = "btn";
       contact.href = "mailto:grandstone.estate@gmail.com?subject=" +
