@@ -41,9 +41,13 @@ input,select,textarea {width:100%;padding:13px;border:1px solid #d8dce3;border-r
 .property-card:hover,.property-card:focus-visible {transform:translateY(-3px);box-shadow:0 9px 26px rgba(16,35,63,.16);outline:2px solid var(--gold);outline-offset:2px}
 .property-card img {width:100%;height:210px;object-fit:cover;background:#e8e8e8}
 .property-info {padding:19px}
-.property-info h3 {color:var(--navy);margin:5px 0}
+.property-info h3 {color:var(--navy);margin:8px 0}
 .price {color:#9b752e;font-size:21px;font-weight:bold}
-.tag {display:inline-block;background:#f3ead8;color:#76551e;padding:4px 9px;border-radius:4px;font-size:12px;font-weight:bold}
+.tag {display:inline-block;padding:5px 10px;border-radius:4px;font-size:12px;font-weight:bold;margin:0 5px 5px 0}
+.tag-sale {background:#e8edf5;color:#263f63}
+.tag-available {background:#e3f4e8;color:#176b35}
+.tag-sold {background:#fde8e8;color:#a32626}
+.tag-rented {background:#fff0d9;color:#895b10}
 .details {color:var(--muted);font-size:14px}
 .property-description {
   color:var(--muted);
@@ -182,6 +186,7 @@ footer p {color:#c7ced8}
       <input id="maxPrice" type="number" min="0" step="1000" placeholder="No maximum">
     </div>
   </div>
+
   <div class="filter-actions">
     <button type="button" class="clear-btn" id="clearFilters">Clear all filters</button>
   </div>
@@ -261,6 +266,27 @@ const propertyModal = document.getElementById("propertyModal");
 const propertyModalContent = document.getElementById("propertyModalContent");
 const closePropertyModal = document.getElementById("closePropertyModal");
 
+function getStatusLabel(status) {
+  const value = String(status || "available").toLowerCase();
+  if (value === "sold") return "SOLD";
+  if (value === "rented") return "RENTED";
+  return "AVAILABLE";
+}
+
+function getStatusClass(status) {
+  const value = String(status || "available").toLowerCase();
+  if (value === "sold") return "tag-sold";
+  if (value === "rented") return "tag-rented";
+  return "tag-available";
+}
+
+function addStatusBadge(container,status) {
+  const badge = document.createElement("span");
+  badge.className = "tag " + getStatusClass(status);
+  badge.textContent = getStatusLabel(status);
+  container.appendChild(badge);
+}
+
 function addModalDetail(container,label,value) {
   if (value === null || value === undefined || String(value).trim() === "") return;
   const item = document.createElement("div");
@@ -275,27 +301,42 @@ function addModalDetail(container,label,value) {
 
 async function openPropertyDetails(property) {
   propertyModalContent.replaceChildren();
+
   const title = document.createElement("h2");
   title.id = "modalTitle";
   title.textContent = property.title || "Property Details";
+
+  const statusLine = document.createElement("div");
+  addStatusBadge(statusLine,property.status);
+
   const price = document.createElement("p");
   price.className = "price";
   price.textContent = formatPrice(property.price,property.listing_type);
+
   const gallery = document.createElement("div");
   gallery.className = "modal-gallery";
 
   const photoUrls = [];
   if (property.image_url) photoUrls.push(property.image_url);
+
   const {data:extraImages,error:imageError} = await supabase
     .from("property_images").select("image_url").eq("property_id",property.id);
-  if (imageError) console.warn("Additional property photos could not be loaded:",imageError);
-  else (extraImages || []).forEach(item => {
-    if (item.image_url && !photoUrls.includes(item.image_url)) photoUrls.push(item.image_url);
-  });
-  if (!photoUrls.length) photoUrls.push("https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=900&q=80");
+
+  if (imageError) {
+    console.warn("Additional property photos could not be loaded:",imageError);
+  } else {
+    (extraImages || []).forEach(item => {
+      if (item.image_url && !photoUrls.includes(item.image_url)) photoUrls.push(item.image_url);
+    });
+  }
+
+  if (!photoUrls.length) {
+    photoUrls.push("https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=900&q=80");
+  }
 
   const mainFrame = document.createElement("div");
   mainFrame.className = "gallery-main";
+
   const mainImage = document.createElement("img");
   mainImage.alt = (property.title || "Property") + " photo 1";
   mainFrame.append(mainImage);
@@ -314,9 +355,11 @@ async function openPropertyDetails(property) {
 
   const photoCount = document.createElement("span");
   photoCount.className = "gallery-count";
+
   const thumbnails = document.createElement("div");
   thumbnails.className = "gallery-thumbnails";
   thumbnails.setAttribute("aria-label","Property photo thumbnails");
+
   let activePhoto = 0;
   const thumbnailButtons = [];
 
@@ -325,6 +368,7 @@ async function openPropertyDetails(property) {
     mainImage.src = photoUrls[activePhoto];
     mainImage.alt = (property.title || "Property") + " photo " + (activePhoto + 1);
     photoCount.textContent = (activePhoto + 1) + " of " + photoUrls.length;
+
     thumbnailButtons.forEach((button,i) => {
       button.classList.toggle("active",i === activePhoto);
       button.setAttribute("aria-pressed",i === activePhoto ? "true" : "false");
@@ -335,10 +379,12 @@ async function openPropertyDetails(property) {
     const thumbnailButton = document.createElement("button");
     thumbnailButton.type = "button";
     thumbnailButton.setAttribute("aria-label","Show photo " + (index + 1));
+
     const thumbnailImage = document.createElement("img");
     thumbnailImage.src = url;
     thumbnailImage.alt = "";
     thumbnailImage.loading = "lazy";
+
     thumbnailButton.append(thumbnailImage);
     thumbnailButton.addEventListener("click",() => showPhoto(index));
     thumbnailButtons.push(thumbnailButton);
@@ -360,11 +406,17 @@ async function openPropertyDetails(property) {
 
   const details = document.createElement("div");
   details.className = "modal-details";
+
+  addModalDetail(details,"Status",getStatusLabel(property.status));
   addModalDetail(details,"Listing",property.listing_type === "rent" ? "For Rent" : "For Sale");
   addModalDetail(details,"Property Type",property.property_type);
   addModalDetail(details,"Bedrooms",property.bedrooms);
   addModalDetail(details,"Bathrooms",property.bathrooms);
-  if (property.square_feet) addModalDetail(details,"Square Feet",Number(property.square_feet).toLocaleString("en-US"));
+
+  if (property.square_feet) {
+    addModalDetail(details,"Square Feet",Number(property.square_feet).toLocaleString("en-US"));
+  }
+
   addModalDetail(details,"Address",property.address);
   addModalDetail(details,"City",property.city);
   addModalDetail(details,"State",property.state);
@@ -373,11 +425,13 @@ async function openPropertyDetails(property) {
 
   const descriptionHeading = document.createElement("h3");
   descriptionHeading.textContent = "About This Property";
+
   const description = document.createElement("p");
   description.textContent = property.description || "Please contact our team for more information about this property.";
 
   const actions = document.createElement("div");
   actions.className = "modal-actions";
+
   const whatsapp = document.createElement("a");
   whatsapp.className = "btn";
   whatsapp.href = "https://wa.me/13133957863?text=" + encodeURIComponent(
@@ -391,11 +445,12 @@ async function openPropertyDetails(property) {
   const email = document.createElement("a");
   email.className = "btn";
   email.href = "mailto:grandstone.estate@gmail.com?subject=" +
-    encodeURIComponent("Property inquiry: " + (property.title || "Available property"));
+    encodeURIComponent("Property inquiry: " + (property.title || "Property"));
   email.textContent = "Email Us";
 
   actions.append(whatsapp,email);
-  propertyModalContent.append(title,price,gallery,details,descriptionHeading,description,actions);
+  propertyModalContent.append(title,statusLine,price,gallery,details,descriptionHeading,description,actions);
+
   propertyModal.classList.add("open");
   propertyModal.setAttribute("aria-hidden","false");
   document.body.style.overflow = "hidden";
@@ -409,11 +464,14 @@ function hidePropertyDetails() {
 }
 
 closePropertyModal.addEventListener("click",hidePropertyDetails);
+
 propertyModal.addEventListener("click",event => {
   if (event.target === propertyModal) hidePropertyDetails();
 });
+
 document.addEventListener("keydown",event => {
   if (!propertyModal.classList.contains("open")) return;
+
   if (event.key === "Escape") hidePropertyDetails();
   else if (event.key === "ArrowLeft") {
     const previous = propertyModalContent.querySelector(".gallery-prev");
@@ -425,13 +483,19 @@ document.addEventListener("keydown",event => {
 });
 
 document.getElementById("year").textContent = new Date().getFullYear();
+
 let properties = [];
 
 function formatPrice(price,listingType) {
   const amount = Number(price);
+
   if (!Number.isFinite(amount)) return "Contact for price";
-  return amount.toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0}) +
-    (listingType === "rent" ? " / month" : "");
+
+  return amount.toLocaleString("en-US",{
+    style:"currency",
+    currency:"USD",
+    maximumFractionDigits:0
+  }) + (listingType === "rent" ? " / month" : "");
 }
 
 function renderProperties() {
@@ -440,12 +504,16 @@ function renderProperties() {
   const city = cityFilter.value.trim().toLowerCase();
   const listing = listingFilter.value;
   const type = typeFilter.value;
+
   const minPrice = minPriceInput.value === "" ? null : Number(minPriceInput.value);
   const maxPrice = maxPriceInput.value === "" ? null : Number(maxPriceInput.value);
 
   const filtered = properties.filter(p => {
-    const location = [p.city,p.state,p.zip_code,p.address].filter(Boolean).join(" ").toLowerCase();
+    const location = [p.city,p.state,p.zip_code,p.address]
+      .filter(Boolean).join(" ").toLowerCase();
+
     const propertyPrice = Number(p.price);
+
     return (!term || location.includes(term) || (p.title || "").toLowerCase().includes(term))
       && (!state || String(p.state || "").toLowerCase() === state)
       && (!city || String(p.city || "").toLowerCase().includes(city))
@@ -456,6 +524,7 @@ function renderProperties() {
   });
 
   grid.replaceChildren();
+
   if (!filtered.length) {
     const empty = document.createElement("div");
     empty.className = "empty";
@@ -470,7 +539,9 @@ function renderProperties() {
     card.tabIndex = 0;
     card.setAttribute("role","button");
     card.setAttribute("aria-label","View details for " + (p.title || "this property"));
+
     card.addEventListener("click",() => openPropertyDetails(p));
+
     card.addEventListener("keydown",event => {
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
@@ -482,18 +553,29 @@ function renderProperties() {
     img.src = p.image_url || "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=900&q=80";
     img.alt = p.title || "Property";
     img.loading = "lazy";
+
     img.onerror = () => {
+      img.onerror = null;
       img.src = "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=900&q=80";
     };
 
     const info = document.createElement("div");
     info.className = "property-info";
-    const tag = document.createElement("span");
-    tag.className = "tag";
-    tag.textContent = p.listing_type === "rent" ? "FOR RENT" : "FOR SALE";
+
+    const tags = document.createElement("div");
+
+    const listingBadge = document.createElement("span");
+    listingBadge.className = "tag tag-sale";
+    listingBadge.textContent = p.listing_type === "rent" ? "FOR RENT" : "FOR SALE";
+
+    const statusBadge = document.createElement("span");
+    statusBadge.className = "tag " + getStatusClass(p.status);
+    statusBadge.textContent = getStatusLabel(p.status);
+
+    tags.append(listingBadge,statusBadge);
 
     const heading = document.createElement("h3");
-    heading.textContent = p.title || "Available Property";
+    heading.textContent = p.title || "Property Listing";
 
     const price = document.createElement("div");
     price.className = "price";
@@ -513,7 +595,9 @@ function renderProperties() {
 
     const description = document.createElement("p");
     description.className = "property-description";
+
     const fullDescription = p.description || "Contact us for details.";
+
     description.textContent = fullDescription.length > 50
       ? fullDescription.slice(0,50).trimEnd() + "..."
       : fullDescription;
@@ -521,11 +605,12 @@ function renderProperties() {
     const contact = document.createElement("a");
     contact.className = "btn";
     contact.href = "mailto:grandstone.estate@gmail.com?subject=" +
-      encodeURIComponent("Property inquiry: " + (p.title || "Available property"));
+      encodeURIComponent("Property inquiry: " + (p.title || "Property"));
     contact.textContent = "Ask About This Property";
+
     contact.addEventListener("click",event => event.stopPropagation());
 
-    info.append(tag,heading,price,location,details,description,contact);
+    info.append(tags,heading,price,location,details,description,contact);
     card.append(img,info);
     grid.append(card);
   });
@@ -533,8 +618,12 @@ function renderProperties() {
 
 async function loadProperties() {
   statusBox.textContent = "Loading properties...";
-  const {data,error} = await supabase.from("properties")
-    .select("*").eq("status","available").order("created_at",{ascending:false});
+
+  // Load ALL property statuses, not only available properties.
+  const {data,error} = await supabase
+    .from("properties")
+    .select("*")
+    .order("created_at",{ascending:false});
 
   if (error) {
     console.error("Property loading error:",error);
@@ -543,9 +632,11 @@ async function loadProperties() {
   }
 
   properties = data || [];
+
   statusBox.textContent = properties.length
-    ? `${properties.length} available ${properties.length === 1 ? "property" : "properties"}`
-    : "New property listings are coming soon. Please check back or contact us.";
+    ? `${properties.length} total ${properties.length === 1 ? "property" : "properties"}`
+    : "No property listings have been added yet. Please check back or contact our team.";
+
   renderProperties();
 }
 
@@ -568,8 +659,10 @@ document.getElementById("clearFilters").addEventListener("click",() => {
 
 document.getElementById("inquiryForm").addEventListener("submit",async event => {
   event.preventDefault();
+
   const button = document.getElementById("submitBtn");
   const formStatus = document.getElementById("formStatus");
+
   button.disabled = true;
   button.textContent = "Sending...";
   formStatus.textContent = "";
@@ -589,6 +682,7 @@ document.getElementById("inquiryForm").addEventListener("submit",async event => 
   }
 
   const {error} = await supabase.from("inquiries").insert([inquiry]);
+
   if (error) {
     console.error("Inquiry submission error:",error);
     formStatus.textContent = "Sorry, your inquiry could not be sent. Please email or call us.";
